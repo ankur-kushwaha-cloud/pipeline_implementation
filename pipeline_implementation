@@ -1,0 +1,49 @@
+`timescale 1ns / 1ps
+module pipeline_implementation(    //Steps: x1=A+B, x2=C-D, x3=x1+x2, F=x3*D
+input [9:0] A,B,C,D,
+input clk,
+output reg [9:0]F
+);
+reg [9:0] L1,L2,L3,L4,L5;
+
+always @(posedge clk)
+begin
+L1<=#4 A+B;   //Stage 1     #4->delay of circuit from posedge of clk till latch
+L2<=#4 C-D;
+L3<=D;
+
+L4<=#4 L1+L2;   //Stage 2
+L5<=L3;
+
+F<=#4 L4*L5;    //Stage 3
+end
+endmodule
+
+
+
+//Testbench Code
+`timescale 1ns / 1ps
+module pipeline_implementation_tb();
+reg [9:0] A,B,C,D;
+reg clk;
+wire [9:0] F;
+pipeline_implementation dut(A,B,C,D,clk,F);
+
+initial 
+clk=1;
+
+always 
+#5 clk=~clk;
+
+initial
+begin
+A=32;B=16;C=13;D=7;
+#10
+A=45;
+#10
+B=10;
+#60
+$stop;
+end
+
+endmodule
